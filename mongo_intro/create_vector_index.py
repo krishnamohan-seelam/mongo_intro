@@ -48,10 +48,14 @@ def drop_old_index(collection,index_name):
         index_name (str): The name of the index to drop.
     """
     try:
-        collection.drop_search_index(index_name)
-        print('Dropped old vector_index')
+        indexes = list(collection.list_search_indexes())
+        if any(index.get("name") == index_name for index in indexes):
+            collection.drop_search_index(index_name)
+            print(f'Dropped old vector index: {index_name}')
+        else:
+            print(f'Index {index_name} does not exist, skipping drop.')
     except Exception as e:
-        print('Old vector_index drop error:', e)
+        print('Old vector index drop error:', e)
 
 def build_index_model(index_name,index_type,index_definition):
     """
